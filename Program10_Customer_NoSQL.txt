@@ -1,0 +1,27 @@
+Program 10
+
+use CustomerDB
+
+db.Customers.insertMany([
+  { Cust_id: 1, Acc_Bal: 800, Acc_Type: "Z" },
+  { Cust_id: 1, Acc_Bal: 700, Acc_Type: "Z" },
+  { Cust_id: 2, Acc_Bal: 2000, Acc_Type: "Z" },
+  { Cust_id: 3, Acc_Bal: 1500, Acc_Type: "S" },
+  { Cust_id: 4, Acc_Bal: 500, Acc_Type: "Z" }
+])
+
+db.Customers.aggregate([
+  { $match: { Acc_Type: "Z" } },
+  { $group: { _id: "$Cust_id", totalBal: { $sum: "$Acc_Bal" } } },
+  { $match: { totalBal: { $gt: 1200 } } }
+])
+
+db.Customers.aggregate([
+  { $group: { _id: "$Cust_id", minBal: { $min: "$Acc_Bal" }, maxBal: { $max: "$Acc_Bal" } } }
+])
+
+mongoexport --db=CustomerDB --collection=Customers --type=csv --fields=Cust_id,Acc_Bal,Acc_Type --out=cust.csv
+
+db.Customers.drop()
+
+mongoimport --db=CustomerDB --collection=Customers --type=csv --headerline --file=cust.csv

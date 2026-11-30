@@ -1,0 +1,35 @@
+Program 9
+
+use RestaurantDB
+
+db.restaurants.insertMany([
+  { restaurant_id: "301", name: "Bake Shop", borough: "Bronx", cuisine: "Bakery", address: { zipcode: "10462" }, grades: [{ score: 8 }, { score: 10 }] },
+  { restaurant_id: "302", name: "Spice Hub", borough: "Queens", cuisine: "Indian", address: { zipcode: "11372" }, grades: [{ score: 15 }] },
+  { restaurant_id: "303", name: "Pizza Town", borough: "Manhattan", cuisine: "Italian", address: { zipcode: "10001" }, grades: [{ score: 6 }] },
+  { restaurant_id: "304", name: "Taco Bell", borough: "Brooklyn", cuisine: "Mexican", address: { zipcode: "11201" }, grades: [{ score: 9 }] },
+  { restaurant_id: "305", name: "Sushi Bar", borough: "Manhattan", cuisine: "Japanese", address: { zipcode: "10019" }, grades: [{ score: 12 }] },
+  { restaurant_id: "306", name: "Burger King", borough: "Bronx", cuisine: "American", address: { zipcode: "10451" }, grades: [{ score: 7 }] },
+  { restaurant_id: "307", name: "Cafe Coffee", borough: "Queens", cuisine: "Cafe", address: { zipcode: "11101" }, grades: [{ score: 18 }] },
+  { restaurant_id: "308", name: "Dragon Wok", borough: "Manhattan", cuisine: "Chinese", address: { zipcode: "10002" }, grades: [{ score: 5 }] },
+  { restaurant_id: "309", name: "Pasta Palace", borough: "Brooklyn", cuisine: "Italian", address: { zipcode: "11215" }, grades: [{ score: 11 }] },
+  { restaurant_id: "310", name: "Royal Curry", borough: "Bronx", cuisine: "Indian", address: { zipcode: "10468" }, grades: [{ score: 4 }] }
+])
+
+db.restaurants.find()
+
+db.restaurants.find().sort({ name: -1 })
+
+db.restaurants.find(
+  { "grades.score": { $lte: 10 } },
+  { restaurant_id: 1, name: 1, borough: 1, cuisine: 1, _id: 0 }
+)
+
+db.restaurants.aggregate([
+  { $unwind: "$grades" },
+  { $group: { _id: "$name", avgScore: { $avg: "$grades.score" } } }
+])
+
+db.restaurants.find(
+  { "address.zipcode": /^10/ },
+  { name: 1, address: 1, _id: 0 }
+)
