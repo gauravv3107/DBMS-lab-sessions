@@ -1,0 +1,25 @@
+Program 11
+
+use Student
+
+db.student.insertMany([
+  { Rollno: 10, Name: "Raj", Age: 20, ContactNo: "9876543210", "Email-Id": "raj@mail.com" },
+  { Rollno: 11, Name: "ABC", Age: 21, ContactNo: "9876543211", "Email-Id": "abc@mail.com" },
+  { Rollno: 12, Name: "Sam", Age: 20, ContactNo: "9876543212", "Email-Id": "sam@mail.com" }
+])
+
+db.student.updateOne(
+  { Rollno: 10 },
+  { $set: { "Email-Id": "new10@mail.com" } }
+)
+
+db.student.updateOne(
+  { Rollno: 11, Name: "ABC" },
+  { $set: { Name: "FEM" } }
+)
+
+mongoexport --db=Student --collection=student --type=csv --fields=Rollno,Name,Age,ContactNo,Email-Id --out=stud.csv
+
+db.student.drop()
+
+mongoimport --db=Student --collection=student --type=csv --headerline --file=stud.csv
